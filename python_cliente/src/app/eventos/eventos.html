@@ -1,0 +1,125 @@
+<section class="mx-auto max-w-7xl">
+    @if (eventos().length) {
+        <div class="mb-8 grid gap-6 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7 lg:grid-cols-[1fr_minmax(300px,0.8fr)] lg:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">La cartelera</p>
+                <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Próximos eventos</h2>
+                <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                    Explora la agenda y encuentra una experiencia a tu medida.
+                </p>
+            </div>
+            <div>
+                <label for="buscar-eventos" class="mb-2 block text-sm font-semibold text-slate-700">
+                    Buscar en la agenda
+                </label>
+                <div class="relative">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m16 16 4 4" />
+                    </svg>
+                    <input
+                        id="buscar-eventos"
+                        type="search"
+                        [value]="busqueda()"
+                        (input)="actualizarBusqueda($event)"
+                        placeholder="Ponente, sala, sede..."
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100">
+                </div>
+                <p class="mt-2 text-right text-xs font-medium text-slate-500">
+                    Mostrando {{ eventosFiltrados().length }} de {{ eventos().length }} eventos
+                </p>
+            </div>
+        </div>
+    }
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        @for (e of eventosFiltrados(); track e.id) {
+            <article class="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-200/70">
+                <div class="relative h-56 overflow-hidden bg-slate-200">
+                    <img
+                        [src]="servicioEventos.obtenerUrlPortada(e.id)"
+                        alt="Portada de {{ e.ponente || 'evento tecnológico' }}"
+                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/10"></div>
+                    <span class="absolute bottom-4 left-5 rounded-full border border-white/30 bg-slate-950/35 px-3 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur">
+                        Evento tecnológico
+                    </span>
+                    @if (e.estado === 'Cancelado') {
+                        <span class="absolute right-4 top-4 rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 shadow-sm">
+                            Cancelado
+                        </span>
+                    } @else if (e.estado === 'Completo') {
+                        <span class="absolute right-4 top-4 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 shadow-sm">
+                            Completo
+                        </span>
+                    } @else {
+                        <span class="absolute right-4 top-4 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 shadow-sm">
+                            {{ e.estado || 'Programado' }}
+                        </span>
+                    }
+                </div>
+
+                <div class="flex flex-1 flex-col p-5 sm:p-6">
+                    <div class="mb-5">
+                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">Ponente</p>
+                        <h3 class="mt-1.5 text-xl font-bold leading-snug text-slate-900">
+                            {{ e.ponente || 'Por confirmar' }}
+                        </h3>
+                    </div>
+
+                    <dl class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="rounded-2xl bg-slate-50 p-3.5">
+                            <dt class="text-xs font-semibold text-slate-500">Sala</dt>
+                            <dd class="mt-1.5 font-semibold text-slate-800">{{ e.sala || 'Por confirmar' }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 p-3.5">
+                            <dt class="text-xs font-semibold text-slate-500">Sede</dt>
+                            <dd class="mt-1.5 font-semibold text-slate-800">{{ e.sede || 'Por confirmar' }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 p-3.5">
+                            <dt class="text-xs font-semibold text-slate-500">Fecha</dt>
+                            <dd class="mt-1.5 font-semibold text-slate-800">{{ e.fecha || 'Por confirmar' }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-slate-50 p-3.5">
+                            <dt class="text-xs font-semibold text-slate-500">Entrada</dt>
+                            <dd class="mt-1.5 font-semibold text-slate-800">
+                                {{ e.precio_entrada ? e.precio_entrada + ' €' : 'Consultar' }}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if (e.notas) {
+                        <p class="mt-4 mb-4 line-clamp-2 text-sm leading-6 text-slate-600">{{ e.notas }}</p>
+                    }
+
+                    <button
+                        type="button"
+                        (click)="mostrarDetalles(e)"
+                        aria-label="Ver detalles de {{ e.ponente || 'este evento' }}"
+                        class="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
+                        Ver detalles
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-4 w-4 transition-transform group-hover:translate-x-0.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            </article>
+        } @empty {
+            <div class="col-span-full rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-7 w-7">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m16 16 4 4" />
+                    </svg>
+                </div>
+                @if (eventos().length) {
+                    <h2 class="mt-4 text-lg font-bold text-slate-900">No se encontraron eventos</h2>
+                    <p class="mt-2 text-sm text-slate-500">Prueba con otros términos de búsqueda.</p>
+                } @else {
+                    <h2 class="mt-4 text-lg font-bold text-slate-900">No hay eventos disponibles</h2>
+                    <p class="mt-2 text-sm text-slate-500">Vuelve a consultar más adelante.</p>
+                }
+            </div>
+        }
+    </div>
+</section>

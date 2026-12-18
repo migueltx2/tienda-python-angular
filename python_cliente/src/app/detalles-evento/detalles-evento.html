@@ -1,0 +1,69 @@
+<section class="mx-auto max-w-6xl">
+    <button
+        type="button"
+        (click)="volverEventos()"
+        class="mb-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+        <span aria-hidden="true">&larr;</span>
+        Volver a eventos
+    </button>
+
+    <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="grid md:grid-cols-2">
+            <div class="relative min-h-64 bg-linear-to-br from-slate-800 via-blue-900 to-blue-600 md:min-h-full">
+                @if (evento().id >= 0) {
+                    <img
+                        [src]="servicioEventos.obtenerUrlPortada(evento().id)"
+                        alt="Imagen del evento de {{ evento().ponente || 'ponente por confirmar' }}"
+                        class="absolute inset-0 h-full min-h-64 w-full object-cover">
+                }
+                <span class="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold text-emerald-700 shadow-sm">
+                    {{ evento().estado || 'Programado' }}
+                </span>
+            </div>
+
+            <div class="p-6 sm:p-8 lg:p-10">
+                <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">Detalles del evento</p>
+                <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                    {{ evento().ponente || 'Ponente por confirmar' }}
+                </h1>
+                <p class="mt-3 text-slate-600">Consulta la información y reserva tu plaza.</p>
+
+                <dl class="mt-8 grid grid-cols-1 gap-5 border-y border-slate-100 py-6 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-sm font-medium text-slate-500">Fecha</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ evento().fecha || 'Por confirmar' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-slate-500">Sede</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ evento().sede || 'Por confirmar' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-slate-500">Sala</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">{{ evento().sala || 'Por confirmar' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-medium text-slate-500">Precio de entrada</dt>
+                        <dd class="mt-1 font-semibold text-slate-900">
+                            {{ evento().precio_entrada ? evento().precio_entrada + ' €' : 'Consultar' }}
+                        </dd>
+                    </div>
+                </dl>
+
+                @if (evento().notas) {
+                    <div class="mt-6">
+                        <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Sobre el evento</h2>
+                        <p class="mt-2 whitespace-pre-line leading-7 text-slate-700">{{ evento().notas }}</p>
+                    </div>
+                }
+
+                <button
+                    type="button"
+                    (click)="registroReserva(evento().id)"
+                    [disabled]="evento().id < 0"
+                    class="mt-8 w-full rounded-lg bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
+                    Apuntarme al evento
+                </button>
+            </div>
+        </div>
+    </article>
+</section>

@@ -1,0 +1,101 @@
+<button
+    type="button"
+    (click)="volverEventos()"
+    class="mb-5 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+    <span aria-hidden="true">&larr;</span>
+    Volver a eventos
+</button>
+
+<section class="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <h1 class="text-2xl font-bold text-slate-900">Reservar plaza</h1>
+    <p class="mt-2 text-slate-600">Completa todos los campos para reservar tu entrada.</p>
+
+    <form #reservaForm="ngForm" (ngSubmit)="registrarReserva()" novalidate class="mt-6 grid gap-5 sm:grid-cols-2">
+        <div>
+            <label for="nombre" class="mb-1 block text-sm font-medium text-slate-700">Nombre</label>
+            <input id="nombre" name="nombre" type="text" [(ngModel)]="reserva.nombre" required minlength="2" maxlength="60"
+                pattern="[A-Za-zÀ-ÿ]+([ '-][A-Za-zÀ-ÿ]+)*" #nombre="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (nombre.invalid && (nombre.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce un nombre de 2 a 60 caracteres, solo con letras, espacios, guiones o apóstrofos.</p>
+            }
+        </div>
+
+        <div>
+            <label for="apellidos" class="mb-1 block text-sm font-medium text-slate-700">Apellidos</label>
+            <input id="apellidos" name="apellidos" type="text" [(ngModel)]="reserva.apellidos" required minlength="2" maxlength="80"
+                pattern="[A-Za-zÀ-ÿ]+([ '-][A-Za-zÀ-ÿ]+)*" #apellidos="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (apellidos.invalid && (apellidos.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce apellidos válidos de 2 a 80 caracteres.</p>
+            }
+        </div>
+
+        <div>
+            <label for="email" class="mb-1 block text-sm font-medium text-slate-700">Correo electrónico</label>
+            <input id="email" name="email" type="email" [(ngModel)]="reserva.email" required maxlength="254" email #email="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (email.invalid && (email.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce un correo electrónico válido.</p>
+            }
+        </div>
+
+        <div>
+            <label for="telefono" class="mb-1 block text-sm font-medium text-slate-700">Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" [(ngModel)]="reserva.telefono" required
+                pattern="(?=(?:\D*\d){9,15}\D*$)[+]?[0-9][0-9 ()-]{7,18}" minlength="9" maxlength="20" #telefono="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (telefono.invalid && (telefono.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce un teléfono válido con al menos 9 dígitos.</p>
+            }
+        </div>
+
+        <div>
+            <label for="dni" class="mb-1 block text-sm font-medium text-slate-700">DNI / NIE</label>
+            <input id="dni" name="dni" type="text" [(ngModel)]="reserva.dni" required
+                pattern="([0-9]{8}|[XYZxyz][0-9]{7})[A-Za-z]" minlength="9" maxlength="9"
+                title="DNI o NIE español" #dni="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 uppercase focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (dni.invalid && (dni.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce un DNI o NIE con formato válido.</p>
+            }
+        </div>
+
+        <div>
+            <label for="fecha_nacimiento" class="mb-1 block text-sm font-medium text-slate-700">Fecha de nacimiento</label>
+            <input id="fecha_nacimiento" name="fecha_nacimiento" type="date" [(ngModel)]="reserva.fecha_nacimiento"
+                required min="1900-01-01" [max]="fechaMaxima" #fechaNacimiento="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (fechaNacimiento.invalid && (fechaNacimiento.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce una fecha válida que no sea futura.</p>
+            }
+        </div>
+
+        <div class="sm:col-span-2">
+            <label for="direccion" class="mb-1 block text-sm font-medium text-slate-700">Dirección</label>
+            <input id="direccion" name="direccion" type="text" [(ngModel)]="reserva.direccion" required minlength="5" maxlength="120"
+                pattern=".*\S.*" #direccion="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (direccion.invalid && (direccion.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce una dirección de 5 a 120 caracteres.</p>
+            }
+        </div>
+
+        <div>
+            <label for="codigo_postal" class="mb-1 block text-sm font-medium text-slate-700">Código postal</label>
+            <input id="codigo_postal" name="codigo_postal" type="text" [(ngModel)]="reserva.codigo_postal" required
+                pattern="[0-9]{5}" minlength="5" maxlength="5" inputmode="numeric" #codigoPostal="ngModel"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+            @if (codigoPostal.invalid && (codigoPostal.touched || reservaForm.submitted)) {
+                <p class="mt-1 text-sm text-red-600">Introduce un código postal de 5 cifras.</p>
+            }
+        </div>
+
+        <div class="sm:col-span-2">
+            <button type="submit" [disabled]="reservaForm.invalid || procesandoPago"
+                class="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto">
+                {{ procesandoPago ? 'REDIRIGIENDO A STRIPE...' : 'PAGAR Y RESERVAR' }}
+            </button>
+        </div>
+    </form>
+</section>

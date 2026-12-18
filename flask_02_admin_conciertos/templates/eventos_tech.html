@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de eventos tecnológicos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 p-6">
+    {% include "menu.html" %}
+
+    <main class="mx-auto max-w-6xl">
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-800">Gestión de eventos</h1>
+                <p class="mt-1 text-slate-500">Consulta los eventos tecnológicos registrados.</p>
+            </div>
+            <a href="/registrar-evento"
+               class="rounded-lg bg-blue-600 px-5 py-3 text-center font-semibold text-white shadow hover:bg-blue-700">
+                Nuevo evento
+            </a>
+        </div>
+
+        <div class="overflow-hidden rounded-xl bg-white shadow">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 text-sm uppercase text-slate-500">
+                        <tr>
+                            <th class="px-6 py-4">Portada</th>
+                            <th class="px-6 py-4">Ponente</th>
+                            <th class="px-6 py-4">Sala</th>
+                            <th class="px-6 py-4">Sede</th>
+                            <th class="px-6 py-4">Fecha</th>
+                            <th class="px-6 py-4">Precio</th>
+                            <th class="px-6 py-4">Estado</th>
+                            <th class="px-6 py-4">Reservas</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for evento in data %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4">
+                                <img src="/static/imagenes/{{ evento.id }}.jpg"
+                                     alt="Portada de {{ evento.ponente }}"
+                                     class="h-16 w-24 rounded-md object-cover">
+                            </td>
+                            <td class="px-6 py-4 font-medium text-slate-800">{{ evento.ponente }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ evento.sala }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ evento.sede }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ evento.fecha }}</td>
+                            <td class="px-6 py-4 text-slate-700">
+                                {% if evento.precio_entrada is not none and evento.precio_entrada == 0 %}
+                                    Gratuito
+                                {% elif evento.precio_entrada is not none %}
+                                    {{ "%.2f"|format(evento.precio_entrada) }} €
+                                {% else %}
+                                    No informado
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if evento.estado == "Completo" %}
+                                <span class="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium text-indigo-700">
+                                    Completo
+                                </span>
+                                {% elif evento.estado == "Cancelado" %}
+                                <span class="rounded-full bg-red-100 px-3 py-1 text-sm font-medium text-red-700">
+                                    Cancelado
+                                </span>
+                                {% else %}
+                                <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
+                                    {{ evento.estado or "Programado" }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <a href="{{ url_for('listar_reservas_evento', evento_id=evento.id) }}"
+                                   class="inline-block rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white hover:bg-blue-700">
+                                    Ver usuarios
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="px-6 py-10 text-center text-slate-500">
+                                No hay eventos registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

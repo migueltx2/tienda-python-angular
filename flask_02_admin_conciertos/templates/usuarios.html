@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de usuarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 p-6">
+    {% include "menu.html" %}
+
+    <main class="mx-auto max-w-6xl">
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-800">Gestión de usuarios</h1>
+                <p class="mt-1 text-slate-500">Administra los usuarios, sus roles y estados.</p>
+            </div>
+            <a href="/usuarios/nuevo"
+               class="rounded-lg bg-blue-600 px-5 py-3 text-center font-semibold text-white shadow hover:bg-blue-700">
+                Nuevo usuario
+            </a>
+        </div>
+
+        <div class="overflow-hidden rounded-xl bg-white shadow">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 text-sm uppercase text-slate-500">
+                        <tr>
+                            <th class="px-6 py-4">Usuario</th>
+                            <th class="px-6 py-4">Correo</th>
+                            <th class="px-6 py-4">Rol</th>
+                            <th class="px-6 py-4">Estado</th>
+                            <th class="px-6 py-4 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for usuario in data %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-800">{{ usuario.nombre }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ usuario.email }}</td>
+                            <td class="px-6 py-4">
+                                <span class="rounded-full bg-indigo-100 px-3 py-1 text-sm text-indigo-700">
+                                    {{ usuario.rol }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                {% if usuario.estado == "Activo" %}
+                                <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
+                                    Activo
+                                </span>
+                                {% else %}
+                                <span class="rounded-full bg-slate-200 px-3 py-1 text-sm font-medium text-slate-700">
+                                    Inactivo
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-end gap-3">
+                                    <a href="/usuarios/{{ usuario.id }}/editar"
+                                       class="font-medium text-blue-600 hover:text-blue-800">
+                                        Editar
+                                    </a>
+                                    <form action="/usuarios/{{ usuario.id }}/eliminar"
+                                          method="POST"
+                                          onsubmit="return confirm('¿Eliminar este usuario?');">
+                                        <button type="submit" class="font-medium text-red-600 hover:text-red-800">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-slate-500">
+                                No hay usuarios registrados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

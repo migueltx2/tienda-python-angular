@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if evento %}Usuarios apuntados{% else %}Reservas{% endif %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 p-6">
+    {% include "menu.html" %}
+
+    <main class="mx-auto max-w-6xl">
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-slate-800">
+                {% if evento %}Usuarios apuntados{% else %}Reservas{% endif %}
+            </h1>
+            {% if evento %}
+            <p class="mt-1 text-slate-500">
+                Evento de {{ evento.ponente }} · {{ evento.fecha }}
+            </p>
+            {% endif %}
+        </div>
+
+        <div class="overflow-hidden rounded-xl bg-white shadow">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 text-sm uppercase text-slate-500">
+                        <tr>
+                            <th class="px-6 py-4">Nombre</th>
+                            <th class="px-6 py-4">Correo electrónico</th>
+                            {% if not evento %}
+                            <th class="px-6 py-4">Evento</th>
+                            <th class="px-6 py-4">Fecha del evento</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for reserva in reservas %}
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-800">
+                                {{ reserva.nombre }} {{ reserva.apellidos }}
+                            </td>
+                            <td class="px-6 py-4 text-slate-600">{{ reserva.email }}</td>
+                            {% if not evento %}
+                            <td class="px-6 py-4 text-slate-600">{{ reserva.ponente }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ reserva.fecha }}</td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="{% if evento %}2{% else %}4{% endif %}"
+                                class="px-6 py-10 text-center text-slate-500">
+                                {% if evento %}
+                                Aún no hay usuarios apuntados a este evento.
+                                {% else %}
+                                No hay reservas registradas.
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if evento %}
+        <a href="{{ url_for('listar_eventos_tech') }}"
+           class="mt-6 inline-block rounded-lg bg-slate-700 px-5 py-3 font-semibold text-white hover:bg-slate-800">
+            Volver a eventos
+        </a>
+        {% endif %}
+    </main>
+</body>
+</html>
